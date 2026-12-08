@@ -179,10 +179,10 @@ function unitPrice(p,v){return v?Math.round(p.pal*base(p)*0.95*100)/100:base(p)}
 function find(id){return P.filter(function(p){return p.id===id})[0]}
 function used(id){var t=0,p=find(id);for(var v=0;v<2;v++){t+=(cart[id+':'+v]||0)*(v?p.pal:1)}return t}
 function card(p){
- var v=p.pal&&sel[p.id]?1:0,need=v?p.pal:1,left=p.st-used(p.id),out=left<need,k=v?Math.floor(p.st/p.pal):p.st;
+ var v=p.pal&&sel[p.id]?1:0;
  var tag=p.s&&!v?'<em>-'+Math.round((1-p.s/p.p)*100)+'%</em>':'';
  var seg=p.pal?'<div class="seg" role="group" aria-label="Forma de compra"><button aria-pressed="'+!v+'" onclick="mode('+p.id+',0)">Avulso</button><button aria-pressed="'+v+'" onclick="mode('+p.id+',1)">Pallet fechado</button></div>':'';
- return '<article class="card"><div class="thumb">'+tag+art(p,v)+(v?'<s>'+p.pal+' '+p.u+'s</s>':'')+'</div><div class="info"><small>'+p.b+' · '+CATS[p.c]+'</small><h3>'+p.n+'</h3>'+seg+'<div class="price"><strong>'+money(unitPrice(p,v))+'</strong>'+(p.s&&!v?'<del>'+money(p.p)+'</del>':'')+'<span>'+(v?'por pallet · 5% off':'por '+p.u)+'</span></div><small>'+(p.st<=0?'Sem estoque':k<=5?'Restam '+k+(v?' pallets':''):'Em estoque')+'</small></div><button class="add" '+(out?'disabled':'')+' onclick="add('+p.id+')">'+(out?'Indisponível':v?'Adicionar pallet':'Adicionar ao carrinho')+'</button></article>';
+ return '<article class="card"><div class="thumb">'+tag+art(p,v)+(v?'<s>'+p.pal+' '+p.u+'s</s>':'')+'</div><div class="info"><small>'+p.b+' · '+CATS[p.c]+'</small><h3>'+p.n+'</h3>'+seg+'<div class="price"><strong>'+money(unitPrice(p,v))+'</strong>'+(p.s&&!v?'<del>'+money(p.p)+'</del>':'')+'<span>'+(v?'por pallet · 5% off':'por '+p.u)+'</span></div></div><button class="add" onclick="add('+p.id+')">'+(v?'Adicionar pallet':'Adicionar ao carrinho')+'</button></article>';
 }
 function mode(id,v){sel[id]=v;render()}
 function render(){
@@ -199,13 +199,13 @@ function go(){term=$('q').value;render();$('produtos').scrollIntoView({behavior:
 $('q').addEventListener('input',function(){term=this.value;render()});
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2200)}
-function add(id){var p=find(id),v=p.pal&&sel[id]?1:0;if(used(id)+(v?p.pal:1)>p.st){toast('Estoque máximo atingido para este produto.');return}var k=id+':'+v;cart[k]=(cart[k]||0)+1;upd();render();toast(v?'Pallet adicionado ao carrinho':'Adicionado ao carrinho')}
-function chg(k,d){var a=k.split(':'),id=+a[0],v=+a[1],p=find(id);if(d>0&&used(id)+(v?p.pal:1)>p.st){toast('Estoque máximo atingido.');return}var q=(cart[k]||0)+d;if(q<=0)delete cart[k];else cart[k]=q;upd();render()}
+function add(id){var p=find(id),v=p.pal&&sel[id]?1:0;var k=id+':'+v;cart[k]=(cart[k]||0)+1;upd();render();toast(v?'Pallet adicionado ao carrinho':'Adicionado ao carrinho')}
+function chg(k,d){var a=k.split(':'),id=+a[0],v=+a[1],p=find(id);var q=(cart[k]||0)+d;if(q<=0)delete cart[k];else cart[k]=q;upd();render()}
 function del(k){delete cart[k];upd();render()}
 function upd(){
  var ks=Object.keys(cart),n=0,sum=0;
  $('lines').innerHTML=ks.length?ks.map(function(k){var a=k.split(':'),p=find(+a[0]),v=+a[1],q=cart[k],pr=unitPrice(p,v);n+=q;sum+=q*pr;
-  return '<div class="line"><div><h3>'+p.n+'</h3><small>'+(v?'Pallet fechado ('+p.pal+' '+p.u+'s)':'Avulso')+'</small><div class="qty"><button aria-label="Diminuir" onclick="chg(\''+k+'\',-1)">−</button><span>'+q+'</span><button aria-label="Aumentar" onclick="chg(\''+k+'\',1)">+</button><button class="rm" onclick="del(\''+k+'\')">Remover</button></div></div><div class="t">'+money(q*pr)+'</div>'+(used(p.id)>=p.st?'<div class="warn">Você levou todo o estoque disponível.</div>':'')+'</div>'}).join('')
+  return '<div class="line"><div><h3>'+p.n+'</h3><small>'+(v?'Pallet fechado ('+p.pal+' '+p.u+'s)':'Avulso')+'</small><div class="qty"><button aria-label="Diminuir" onclick="chg(\''+k+'\',-1)">−</button><span>'+q+'</span><button aria-label="Aumentar" onclick="chg(\''+k+'\',1)">+</button><button class="rm" onclick="del(\''+k+'\')">Remover</button></div></div><div class="t">'+money(q*pr)+'</div>'+'</div>'}).join('')
   :'<div class="empty" style="margin-top:12px">Seu carrinho está vazio. Adicione produtos para começar.</div>';
  $('count').textContent=n;$('sub').textContent=money(sum);$('tot').textContent=money(sum);$('checkout').disabled=!ks.length;
 }
