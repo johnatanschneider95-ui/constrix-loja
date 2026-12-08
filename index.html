@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>CONSTRIX · Construção e materiais</title>
-<meta name="claude:search" content="Página inicial da CONSTRIX, loja virtual de materiais de construção com retirada em distribuidores. Tem busca, categorias, banner, ofertas, produtos avulsos ou em pallet fechado, carrinho lateral e informações de retirada. Visual moderno e tecnológico em azul-marinho com amarelo.">
+<meta name="claude:search" content="Página inicial da CONSTRIX, loja virtual de materiais de construção com retirada em distribuidores. Tem busca, categorias, banner, ofertas, produtos vendidos por caminhão fechado (inclusive porcelanatos), carrinho lateral e informações de retirada. Visual moderno e tecnológico em azul-marinho com amarelo.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -112,8 +112,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 <main class="wrap">
  <div class="hero">
   <div class="banner">
-   <h1>Materiais de construção, do pedido à retirada</h1>
-   <p>Compre avulso ou pallet fechado, pague online e retire seu material sem complicação.</p>
+   <h1>Materiais de construção em caminhão fechado</h1>
+   <p>Venda por caminhão fechado, direto dos distribuidores. Pague online e receba a confirmação do pedido.</p>
    <a class="btn" href="#ofertas">Ver ofertas</a>
   </div>
   <aside class="pick" aria-label="Retirada">
@@ -140,25 +140,27 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </aside></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
-var CATS=["Cimento e argamassa","Materiais elétricos","Materiais hidráulicos","Ferramentas","Materiais básicos","Ferragens","Pintura"];
-// pal = quantidade de unidades em um pallet fechado (valores de exemplo)
+var CATS=["Cimento e argamassa","Materiais elétricos","Materiais hidráulicos","Ferramentas","Materiais básicos","Ferragens","Pintura","Porcelanatos e revestimentos"];
+// q = quantidade de unidades em um caminhão fechado (valores de exemplo)
 var P=[
-{id:1,n:"Cimento CP II 50 kg",c:0,b:"Votorantim",u:"saco",p:39.9,st:120,k:"bag",pal:40},
-{id:2,n:"Argamassa AC-III 20 kg",c:0,b:"Quartzolit",u:"saco",p:32.5,s:27.9,st:150,k:"bag",pal:54},
-{id:3,n:"Rejunte cinza 1 kg",c:0,b:"Quartzolit",u:"pacote",p:9.9,st:300,k:"box",pal:100},
-{id:4,n:"Fio flexível 2,5 mm rolo 100 m",c:1,b:"Sil",u:"rolo",p:289,s:259,st:14,k:"roll"},
-{id:5,n:"Tomada 10A com placa",c:1,b:"Tramontina",u:"unidade",p:14.9,st:200,k:"plug"},
-{id:6,n:"Disjuntor bipolar 40A",c:1,b:"Steck",u:"unidade",p:38,st:5,k:"plug"},
-{id:7,n:"Tubo PVC esgoto 100 mm 6 m",c:2,b:"Tigre",u:"unidade",p:112,st:90,k:"pipe",pal:30},
-{id:8,n:"Caixa d’água 1000 L",c:2,b:"Fortlev",u:"unidade",p:679,s:629,st:4,k:"tank"},
-{id:9,n:"Furadeira de impacto 500 W",c:3,b:"Bosch",u:"unidade",p:249,s:219,st:8,k:"tool"},
-{id:10,n:"Trena 5 m",c:3,b:"Stanley",u:"unidade",p:24.9,st:40,k:"tool"},
-{id:11,n:"Areia média",c:4,b:"Granel",u:"metro",p:135,st:30,k:"pile"},
-{id:12,n:"Pedra brita nº 1",c:4,b:"Granel",u:"metro",p:149,st:0,k:"pile"},
-{id:13,n:"Prego 18×27 caixa 1 kg",c:5,b:"Gerdau",u:"caixa",p:21.9,st:240,k:"box",pal:60},
-{id:14,n:"Parafuso sextavado pacote 50 un",c:5,b:"Ciser",u:"pacote",p:18.5,st:55,k:"box"},
-{id:15,n:"Tinta acrílica fosca 18 L",c:6,b:"Suvinil",u:"unidade",p:389,s:349,st:72,k:"can",pal:24},
-{id:16,n:"Rolo de lã 23 cm",c:6,b:"Atlas",u:"unidade",p:19.9,st:35,k:"roll"}];
+{id:1,n:"Cimento CP II 50 kg",c:0,b:"Votorantim",u:"sacos",p:39.9,k:"bag",q:800},
+{id:2,n:"Argamassa AC-III 20 kg",c:0,b:"Quartzolit",u:"sacos",p:32.5,s:27.9,k:"bag",q:1000},
+{id:3,n:"Rejunte cinza 1 kg",c:0,b:"Quartzolit",u:"pacotes",p:9.9,k:"box",q:8000},
+{id:4,n:"Fio flexível 2,5 mm rolo 100 m",c:1,b:"Sil",u:"rolos",p:289,s:259,k:"roll",q:600},
+{id:5,n:"Tomada 10A com placa",c:1,b:"Tramontina",u:"unidades",p:14.9,k:"plug",q:20000},
+{id:6,n:"Disjuntor bipolar 40A",c:1,b:"Steck",u:"unidades",p:38,k:"plug",q:5000},
+{id:7,n:"Tubo PVC esgoto 100 mm 6 m",c:2,b:"Tigre",u:"unidades",p:112,k:"pipe",q:1200},
+{id:8,n:"Caixa d’água 1000 L",c:2,b:"Fortlev",u:"unidades",p:679,s:629,k:"tank",q:100},
+{id:9,n:"Furadeira de impacto 500 W",c:3,b:"Bosch",u:"unidades",p:249,s:219,k:"tool",q:500},
+{id:10,n:"Trena 5 m",c:3,b:"Stanley",u:"unidades",p:24.9,k:"tool",q:5000},
+{id:11,n:"Areia média",c:4,b:"Granel",u:"m³",p:135,k:"pile",q:12},
+{id:12,n:"Pedra brita nº 1",c:4,b:"Granel",u:"m³",p:149,k:"pile",q:12},
+{id:13,n:"Prego 18×27 caixa 1 kg",c:5,b:"Gerdau",u:"caixas",p:21.9,k:"box",q:3000},
+{id:14,n:"Parafuso sextavado pacote 50 un",c:5,b:"Ciser",u:"pacotes",p:18.5,k:"box",q:4000},
+{id:15,n:"Tinta acrílica fosca 18 L",c:6,b:"Suvinil",u:"latas",p:389,s:349,k:"can",q:600},
+{id:16,n:"Rolo de lã 23 cm",c:6,b:"Atlas",u:"unidades",p:19.9,k:"roll",q:10000},
+{id:17,n:"Porcelanato polido 80×80 bege",c:7,b:"Portobello",u:"caixas",p:139,s:119,k:"tile",q:900},
+{id:18,n:"Porcelanato acetinado 60×60 cinza",c:7,b:"Eliane",u:"caixas",p:89,k:"tile",q:1100}];
 var ART={
 bag:'<path d="M40 22h40l6 8v44l-6 8H40l-6-8V30z" fill="#d9c9a6" stroke="currentColor" stroke-width="3"/><rect x="42" y="42" width="36" height="16" fill="#ffc400" stroke="currentColor" stroke-width="2"/>',
 box:'<rect x="30" y="30" width="60" height="46" fill="#c9a977" stroke="currentColor" stroke-width="3"/><path d="M30 44h60" stroke="currentColor" stroke-width="3"/><rect x="50" y="52" width="20" height="10" fill="#ffc400"/>',
@@ -168,23 +170,20 @@ pipe:'<rect x="14" y="40" width="92" height="24" rx="4" fill="#e9eef7" stroke="c
 tank:'<path d="M36 30h48l4 8v38l-4 8H36l-4-8V38z" fill="#4a90e2" stroke="currentColor" stroke-width="3"/><rect x="50" y="22" width="20" height="8" fill="#ffc400" stroke="currentColor" stroke-width="2"/>',
 tool:'<rect x="26" y="40" width="58" height="22" rx="6" fill="#ffc400" stroke="currentColor" stroke-width="3"/><rect x="40" y="62" width="18" height="24" rx="4" fill="currentColor"/><rect x="84" y="47" width="18" height="8" fill="#9fb3d6" stroke="currentColor" stroke-width="2"/>',
 pile:'<path d="M18 80 50 34l16 22 14-14 22 38z" fill="#e0c98e" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
-can:'<path d="M38 32h44v44c0 6-44 6-44 0z" fill="#fff" stroke="currentColor" stroke-width="3"/><ellipse cx="60" cy="32" rx="22" ry="6" fill="#e9eef7" stroke="currentColor" stroke-width="3"/><rect x="38" y="50" width="44" height="14" fill="#ffc400"/>'};
-var PAL='<g stroke="currentColor" stroke-width="3" fill="#b88a4a"><rect x="14" y="84" width="92" height="7"/><rect x="14" y="97" width="92" height="5"/></g>';
-function art(p,v){return '<svg viewBox="0 0 120 105" role="img" aria-label="Ilustração do produto">'+(v?'<g transform="translate(0,-8) scale(1)">'+ART[p.k]+'</g><g transform="translate(-14,-14) scale(1)" opacity=".55">'+ART[p.k]+'</g>'+PAL:'<g transform="translate(0,8)">'+ART[p.k]+'</g>')+'</svg>'}
-var cat=-1,term="",cart={},sel={};
+can:'<path d="M38 32h44v44c0 6-44 6-44 0z" fill="#fff" stroke="currentColor" stroke-width="3"/><ellipse cx="60" cy="32" rx="22" ry="6" fill="#e9eef7" stroke="currentColor" stroke-width="3"/><rect x="38" y="50" width="44" height="14" fill="#ffc400"/>',
+tile:'<g stroke="currentColor" stroke-width="3"><rect x="30" y="26" width="30" height="30" fill="#e8dcc6"/><rect x="62" y="26" width="30" height="30" fill="#d3c4a8"/><rect x="30" y="58" width="30" height="30" fill="#d3c4a8"/><rect x="62" y="58" width="30" height="30" fill="#e8dcc6"/></g>'};
+function art(p){return '<svg viewBox="0 0 120 105" role="img" aria-label="Ilustração do produto"><g transform="translate(0,8)">'+ART[p.k]+'</g></svg>'}
+var cat=-1,term="",cart={};
 var $=function(i){return document.getElementById(i)};
 var money=function(v){return v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})};
-var base=function(p){return p.s||p.p};
-function unitPrice(p,v){return v?Math.round(p.pal*base(p)*0.95*100)/100:base(p)}
+var num=function(v){return v.toLocaleString("pt-BR")};
+// preço do caminhão fechado: quantidade × preço unitário, com 10% de desconto (exemplo)
+function truck(p,promo){return Math.round(p.q*(promo&&p.s?p.s:p.p)*0.9*100)/100}
 function find(id){return P.filter(function(p){return p.id===id})[0]}
-function used(id){var t=0,p=find(id);for(var v=0;v<2;v++){t+=(cart[id+':'+v]||0)*(v?p.pal:1)}return t}
 function card(p){
- var v=p.pal&&sel[p.id]?1:0;
- var tag=p.s&&!v?'<em>-'+Math.round((1-p.s/p.p)*100)+'%</em>':'';
- var seg=p.pal?'<div class="seg" role="group" aria-label="Forma de compra"><button aria-pressed="'+!v+'" onclick="mode('+p.id+',0)">Avulso</button><button aria-pressed="'+v+'" onclick="mode('+p.id+',1)">Pallet fechado</button></div>':'';
- return '<article class="card"><div class="thumb">'+tag+art(p,v)+(v?'<s>'+p.pal+' '+p.u+'s</s>':'')+'</div><div class="info"><small>'+p.b+' · '+CATS[p.c]+'</small><h3>'+p.n+'</h3>'+seg+'<div class="price"><strong>'+money(unitPrice(p,v))+'</strong>'+(p.s&&!v?'<del>'+money(p.p)+'</del>':'')+'<span>'+(v?'por pallet · 5% off':'por '+p.u)+'</span></div></div><button class="add" onclick="add('+p.id+')">'+(v?'Adicionar pallet':'Adicionar ao carrinho')+'</button></article>';
+ var tag=p.s?'<em>-'+Math.round((1-p.s/p.p)*100)+'%</em>':'';
+ return '<article class="card"><div class="thumb">'+tag+art(p)+'<s>Caminhão fechado</s></div><div class="info"><small>'+p.b+' · '+CATS[p.c]+'</small><h3>'+p.n+'</h3><small>Carga: '+num(p.q)+' '+p.u+'</small><div class="price"><strong>'+money(truck(p,true))+'</strong>'+(p.s?'<del>'+money(truck(p,false))+'</del>':'')+'<span>por caminhão fechado</span></div><small>≈ '+money(truck(p,true)/p.q)+' por '+p.u.replace(/s$/,'').replace('m³','m³')+'</small></div><button class="add" onclick="add('+p.id+')">Adicionar caminhão</button></article>';
 }
-function mode(id,v){sel[id]=v;render()}
 function render(){
  var t=term.trim().toLowerCase();
  var f=P.filter(function(p){return (cat<0||p.c===cat)&&(!t||(p.n+' '+p.b+' '+CATS[p.c]).toLowerCase().indexOf(t)>-1)});
@@ -199,14 +198,14 @@ function go(){term=$('q').value;render();$('produtos').scrollIntoView({behavior:
 $('q').addEventListener('input',function(){term=this.value;render()});
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2200)}
-function add(id){var p=find(id),v=p.pal&&sel[id]?1:0;var k=id+':'+v;cart[k]=(cart[k]||0)+1;upd();render();toast(v?'Pallet adicionado ao carrinho':'Adicionado ao carrinho')}
-function chg(k,d){var a=k.split(':'),id=+a[0],v=+a[1],p=find(id);var q=(cart[k]||0)+d;if(q<=0)delete cart[k];else cart[k]=q;upd();render()}
-function del(k){delete cart[k];upd();render()}
+function add(id){cart[id]=(cart[id]||0)+1;upd();toast('Caminhão adicionado ao carrinho')}
+function chg(id,d){var q=(cart[id]||0)+d;if(q<=0)delete cart[id];else cart[id]=q;upd()}
+function del(id){delete cart[id];upd()}
 function upd(){
  var ks=Object.keys(cart),n=0,sum=0;
- $('lines').innerHTML=ks.length?ks.map(function(k){var a=k.split(':'),p=find(+a[0]),v=+a[1],q=cart[k],pr=unitPrice(p,v);n+=q;sum+=q*pr;
-  return '<div class="line"><div><h3>'+p.n+'</h3><small>'+(v?'Pallet fechado ('+p.pal+' '+p.u+'s)':'Avulso')+'</small><div class="qty"><button aria-label="Diminuir" onclick="chg(\''+k+'\',-1)">−</button><span>'+q+'</span><button aria-label="Aumentar" onclick="chg(\''+k+'\',1)">+</button><button class="rm" onclick="del(\''+k+'\')">Remover</button></div></div><div class="t">'+money(q*pr)+'</div>'+'</div>'}).join('')
-  :'<div class="empty" style="margin-top:12px">Seu carrinho está vazio. Adicione produtos para começar.</div>';
+ $('lines').innerHTML=ks.length?ks.map(function(k){var p=find(+k),q=cart[k],pr=truck(p,true);n+=q;sum+=q*pr;
+  return '<div class="line"><div><h3>'+p.n+'</h3><small>Caminhão fechado · '+num(p.q)+' '+p.u+' cada</small><div class="qty"><button aria-label="Diminuir" onclick="chg('+p.id+',-1)">−</button><span>'+q+'</span><button aria-label="Aumentar" onclick="chg('+p.id+',1)">+</button><button class="rm" onclick="del('+p.id+')">Remover</button></div></div><div class="t">'+money(q*pr)+'</div></div>'}).join('')
+  :'<div class="empty" style="margin-top:12px">Seu carrinho está vazio. Adicione um caminhão fechado para começar.</div>';
  $('count').textContent=n;$('sub').textContent=money(sum);$('tot').textContent=money(sum);$('checkout').disabled=!ks.length;
 }
 function show(o){document.body.classList.toggle('open',o);$('drawer').setAttribute('aria-hidden',!o);if(o)$('close').focus()}
