@@ -119,6 +119,7 @@ footer .bt{border-top:1px solid rgba(255,255,255,.14);padding:14px 20px;text-ali
 .sum .btn{width:100%;justify-content:center}.sum p{margin:0;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.payinput{display:block;width:100%;padding:11px;margin:5px 0 13px;border:1px solid var(--line);border-radius:8px;font:inherit}.payhint{font-size:12px;color:var(--muted)}#pixResult textarea{width:100%;min-height:110px;margin:12px 0;padding:10px;font:12px monospace;overflow-wrap:anywhere}
 /* animações */
 body{animation:pgIn .6s ease both}
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
@@ -190,6 +191,15 @@ nav.n button.all svg{transition:transform .25s}nav.n button.all:hover svg{transf
  <div class="bt">© 2026 CONSTRIX · Materiais de Construção · Todos os direitos reservados</div>
 </footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><header><h2 id="mt"></h2><button class="x" onclick="doc()" aria-label="Fechar">×</button></header><div class="mb" id="mb"></div></div></div>
+<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><div class="mbox"><header><h2 id="checkoutTitle">Finalizar compra · Pix</h2><button class="x" id="closeCheckout" aria-label="Fechar">×</button></header><div class="mb">
+<form id="pixForm"><p>Informe seus dados para gerar o Pix. A retirada é gratuita.</p>
+<label for="buyerName">Nome completo</label><input class="payinput" id="buyerName" name="name" autocomplete="name" required minlength="3">
+<label for="buyerEmail">E-mail</label><input class="payinput" id="buyerEmail" name="email" type="email" autocomplete="email" required>
+<label for="buyerDocument">CPF ou CNPJ</label><input class="payinput" id="buyerDocument" name="document" inputmode="numeric" required>
+<label for="buyerPhone">Telefone com DDD</label><input class="payinput" id="buyerPhone" name="phone" type="tel" inputmode="tel" placeholder="(41) 99999-9999" required>
+<p><strong>Total: <span id="pixTotal"></span></strong></p><button class="btn" id="generatePix" type="submit">Gerar Pix</button>
+<p class="payhint">Não solicitamos dados de cartão nesta etapa.</p></form>
+<div id="pixResult" hidden></div></div></div></div>
 <div><div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Carrinho" aria-hidden="true">
  <header><h2>Seu carrinho</h2><button class="x" id="close" aria-label="Fechar carrinho">×</button></header>
