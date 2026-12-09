@@ -1,4 +1,4 @@
-// Webhook Pagar.me v5 — confirma pedidos Pix somente após validar na API.
+// Webhook Pagar.me v5 — confirma pedidos de cartão somente após validar na API.
 const crypto = require("crypto");
 
 const reply = (res, status, body) => res.status(status).json(body);
