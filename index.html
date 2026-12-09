@@ -204,7 +204,7 @@ nav.n button.all svg{transition:transform .25s}nav.n button.all:hover svg{transf
 <aside class="drawer" id="drawer" aria-label="Carrinho" aria-hidden="true">
  <header><h2>Seu carrinho</h2><button class="x" id="close" aria-label="Fechar carrinho">×</button></header>
  <div class="lines" id="lines"></div>
- <div class="sum"><div><span>Subtotal</span><span id="sub"></span></div><div><span>Retirada</span><span>Grátis</span></div><div class="tot"><span>Total</span><span id="tot"></span></div><button class="btn" id="checkout">Finalizar compra</button><p>O pagamento online será ativado na próxima etapa.</p></div>
+ <div class="sum"><div><span>Subtotal</span><span id="sub"></span></div><div><span>Retirada</span><span>Grátis</span></div><div class="tot"><span>Total</span><span id="tot"></span></div><button class="btn" id="checkout">Finalizar compra</button><p>Pagamento online seguro. Retirada gratuita no distribuidor.</p></div>
 </aside></div>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -294,7 +294,48 @@ termos:["Termos de uso",'<p>Ao usar este site e realizar uma compra, você conco
 function doc(k){var m=$('modal');if(!k){m.classList.remove('on');return}$('mt').textContent=DOCS[k][0];$('mb').innerHTML=DOCS[k][1];m.classList.add('on')}
 $('modal').addEventListener('click',function(e){if(e.target===this)doc()});
 
-$('checkout').onclick=function(){show(false);$('checkoutModal').classList.add('on')};
+
+function openCheckout(){
+ if(!Object.keys(cart).length)return;
+ $('pixTotal').textContent=$('tot').textContent;
+ $('checkoutModal').classList.add('on');
+ $('buyerName').focus();
+}
+function closeCheckout(){$('checkoutModal').classList.remove('on')}
+$('checkout').onclick=function(){show(false);openCheckout()};
+$('closeCheckout').onclick=closeCheckout;
+$('checkoutModal').addEventListener('click',function(e){if(e.target===this)closeCheckout()});
+$('pixForm').addEventListener('submit',async function(e){
+ e.preventDefault();
+ var btn=$('generatePix');
+ var payload={
+  name:$('buyerName').value.trim(),
+  email:$('buyerEmail').value.trim(),
+  document:$('buyerDocument').value,
+  phone:$('buyerPhone').value,
+  items:Object.keys(cart).map(function(k){
+   var a=k.split(':');
+   return {product_id:Number(a[0]),pallet:a[1]==='1',quantity:cart[k]};
+  })
+ };
+ btn.disabled=true;btn.textContent='Gerando Pix...';
+ try{
+  var response=await fetch('/api/create-pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  var data=await response.json().catch(function(){return {}});
+  if(!response.ok)throw new Error(data.error||'Não foi possível gerar o Pix.');
+  $('pixForm').hidden=true;
+  $('pixResult').hidden=false;
+  $('pixResult').innerHTML='<h3>Pix gerado com sucesso</h3><p>Pedido: '+String(data.order_id).replace(/[<>&"]/g,'')+'</p><p>Copie o código abaixo e pague no aplicativo do seu banco.</p><textarea id="pixCode" readonly></textarea><button class="btn" id="copyPix" type="button">Copiar código Pix</button><p class="payhint">O pedido será confirmado após a confirmação do pagamento.</p>';
+  $('pixCode').value=data.qr_code;
+  $('copyPix').onclick=async function(){
+   try{await navigator.clipboard.writeText(data.qr_code);toast('Código Pix copiado!')}
+   catch(_){$('pixCode').focus();$('pixCode').select();toast('Selecione e copie o código Pix.')}
+  };
+  cart={};upd();
+ }catch(err){toast(err.message||'Erro ao gerar Pix.')}
+ finally{btn.disabled=false;btn.textContent='Gerar Pix'}
+});
+
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
 document.querySelectorAll('[data-im]').forEach(function(e){e.src=IM[e.getAttribute('data-im')]});
