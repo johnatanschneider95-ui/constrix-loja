@@ -119,9 +119,43 @@ footer .bt{border-top:1px solid rgba(255,255,255,.14);padding:14px 20px;text-ali
 .sum .btn{width:100%;justify-content:center}.sum p{margin:0;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* animações */
+body{animation:pgIn .6s ease both}
+@keyframes pgIn{from{opacity:0}to{opacity:1}}
+@keyframes inL{from{opacity:0;transform:translateX(-32px)}to{opacity:1;transform:none}}
+@keyframes zoomIn{from{transform:scale(1.1)}to{transform:scale(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(251,191,14,.5)}50%{box-shadow:0 0 0 10px rgba(251,191,14,0)}}
+@keyframes wob{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}50%{transform:rotate(12deg)}75%{transform:rotate(-6deg)}}
+@keyframes bump{0%,100%{transform:scale(1)}50%{transform:scale(1.7)}}
+.hero img{animation:zoomIn 1.8s ease-out both}
+.hero h1{animation:inL .8s .15s ease-out backwards}
+.hero p{animation:inL .8s .3s ease-out backwards}
+.hero .btn{animation:inL .8s .45s ease-out backwards,pulse 3.6s 1.8s ease-in-out infinite}
+.hero .btn:hover{animation:none}
+.btn,.add{position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,background .2s,color .2s}
+.btn::after,.add::after{content:"";position:absolute;top:0;left:-70%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s;pointer-events:none}
+.btn:hover::after,.add:hover::after{left:130%}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,31,69,.25)}
+.add:hover{transform:translateY(-2px)}
+.card{transition:transform .25s,box-shadow .25s,border-color .25s}
+.card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 14px 30px rgba(11,31,69,.18);border-color:#c5cddb;z-index:2}
+.ph img{transition:transform .35s}.card:hover .ph img{transform:scale(1.08)}
+.card:hover .add{background:var(--navy);color:#fff}
+.add.ok,.card:hover .add.ok{background:#1e9e5a!important;color:#fff!important}
+nav.n button{transition:color .2s,background .2s}
+nav.n button:hover{color:var(--y);background:rgba(255,255,255,.07)}
+nav.n button.all svg{transition:transform .25s}nav.n button.all:hover svg{transform:rotate(90deg)}
+.cat{transition:transform .25s,box-shadow .25s,border-color .25s}
+.cat:hover{transform:translateY(-3px);border-color:var(--y);box-shadow:0 10px 22px rgba(11,31,69,.14)}
+.cat img{transition:transform .3s}.cat:hover img{transform:scale(1.1)}
+.cat svg{transition:transform .2s,color .2s}.cat:hover svg{transform:translateX(4px);color:#d89a00}
+#cartbtn.wob svg{animation:wob .6s ease;transform-origin:50% 0}
+#count.bump{animation:bump .4s ease}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.rv.in{opacity:1;transform:none}
 @media (max-width:900px){.trust{grid-template-columns:1fr 1fr;row-gap:10px}.trust div:nth-child(3){border-left:0}.top .w{justify-content:center}.top span:not(:nth-child(2)){display:none}.pill span{display:none}.cta img.ob{opacity:.45;width:60%}}
 @media (max-width:700px){.bar{flex-wrap:wrap;gap:12px}.search{order:3;flex-basis:100%}.logo img{height:46px}.logo{flex:1}.hero img{width:100%;opacity:.4;-webkit-mask-image:none;mask-image:none}.hero{min-height:300px}.hd h2{font-size:23px}.grid{grid-template-columns:repeat(2,1fr)}.ph{height:120px}.cta .m{border-left:0;padding-left:0}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}.rv{opacity:1!important;transform:none!important}}
 </style>
 </head>
 <body>
@@ -176,6 +210,7 @@ card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"
 store:'<path d="M3 9l1.5-5h15L21 9M3 9a3 3 0 006 0 3 3 0 006 0 3 3 0 006 0M5 12v8h14v-8"/><path d="M10 20v-5h4v5"/>',
 percent:'<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
 headset:'<path d="M3 14v-2a9 9 0 0118 0v2"/><rect x="2" y="14" width="4" height="6" rx="1"/><rect x="18" y="14" width="4" height="6" rx="1"/><path d="M21 20c0 1.5-2 2-5 2"/>',
+check:'<path d="M5 13l4 4L19 7"/>',
 star:'<path d="M12 2l3 6.9 7.5.7-5.7 5 1.7 7.4L12 18l-6.5 4 1.7-7.4-5.7-5 7.5-.7z" fill="currentColor"/>'};
 function ic(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+I[n]+'</svg>'}
 var CATS=[["Cimento e Argamassa","c_cimento"],["Material Elétrico","c_arame"],["Material Hidráulico","c_pvc"],["Ferramentas","c_furadeira"],["Material Básico","c_lata"],["Ferragens","c_parafuso"],["Pintura","c_rolo"]];
@@ -203,7 +238,7 @@ function stars(p){if(!p.r)return '<div class="stars" style="min-height:19px"></d
 function card(p){
  var v=p.pal&&sel[p.id]?1:0;
  var seg=p.pal?'<div class="seg" role="group" aria-label="Forma de compra"><button aria-pressed="'+!v+'" onclick="mode('+p.id+',0)">Avulso</button><button aria-pressed="'+v+'" onclick="mode('+p.id+',1)">Pallet fechado</button></div>':'';
- return '<article class="card">'+(p.s&&!v?'<span class="badge">Promoção</span>':'')+'<div class="ph"><img src="'+IM[p.im]+'" alt="'+p.n+'"></div><div class="in"><h3>'+p.n+'</h3>'+stars(p)+seg+'<div class="pr"><del>'+(p.s&&!v?money(p.p):'')+'</del><strong>'+money(up(p,v))+'</strong><small>'+(v?'por pallet · '+p.pal+' '+p.u+'s · 5% off':'por '+p.u)+'</small></div></div><button class="add" onclick="add('+p.id+')">'+ic('cart')+(v?'Adicionar pallet':'Adicionar ao carrinho')+'</button></article>';
+ return '<article class="card">'+(p.s&&!v?'<span class="badge">Promoção</span>':'')+'<div class="ph"><img src="'+IM[p.im]+'" alt="'+p.n+'"></div><div class="in"><h3>'+p.n+'</h3>'+stars(p)+seg+'<div class="pr"><del>'+(p.s&&!v?money(p.p):'')+'</del><strong>'+money(up(p,v))+'</strong><small>'+(v?'por pallet · '+p.pal+' '+p.u+'s · 5% off':'por '+p.u)+'</small></div></div><button class="add" onclick="add('+p.id+',this)">'+ic('cart')+(v?'Adicionar pallet':'Adicionar ao carrinho')+'</button></article>';
 }
 function mode(id,v){sel[id]=v;render()}
 function render(){
@@ -216,12 +251,21 @@ function render(){
  $('nav').innerHTML='<button class="all" onclick="pick(-1)">'+ic('menu').replace('class="i"','class="i" style="width:26px;height:26px"')+'Todas as categorias</button>'+CATS.map(function(c,i){return '<button aria-pressed="'+(cat===i)+'" onclick="pick('+i+')">'+c[0]+'</button>'}).join('');
  $('cats').innerHTML=CATS.map(function(c,i){return '<button class="cat" aria-pressed="'+(cat===i)+'" onclick="pick('+i+')"><div><img src="'+IM[c[1]]+'" alt=""></div><span>'+c[0]+ic('chev')+'</span></button>'}).join('');
 }
-function pick(i){cat=i;render();$('produtos').scrollIntoView({behavior:'smooth'})}
+function pick(i){cat=i;render();reveal('#list .card');$('produtos').scrollIntoView({behavior:'smooth'})}
 function go(){term=$('q').value;render();$('produtos').scrollIntoView({behavior:'smooth'})}
 $('q').addEventListener('input',function(){term=this.value;render()});
 $('q').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('on')},2400)}
-function add(id){var p=find(id),v=p.pal&&sel[id]?1:0,k=id+':'+v;cart[k]=(cart[k]||0)+1;upd();toast(v?'Pallet adicionado ao carrinho':'Adicionado ao carrinho')}
+function add(id,btn){var p=find(id),v=p.pal&&sel[id]?1:0,k=id+':'+v;cart[k]=(cart[k]||0)+1;upd();anim(btn);toast(v?'Pallet adicionado ao carrinho':'Adicionado ao carrinho')}
+function anim(btn){
+ var cb=$('cartbtn'),ct=$('count');cb.classList.remove('wob');ct.classList.remove('bump');void cb.offsetWidth;cb.classList.add('wob');ct.classList.add('bump');
+ if(btn&&!btn.dataset.o){btn.dataset.o=btn.innerHTML;btn.classList.add('ok');btn.innerHTML=ic('check')+'Adicionado';setTimeout(function(){btn.innerHTML=btn.dataset.o;btn.classList.remove('ok');delete btn.dataset.o},1300)}
+}
+function reveal(sel){
+ if(!window.IntersectionObserver||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){var el=e.target;io.unobserve(el);el.classList.add('in');setTimeout(function(){el.classList.remove('rv','in');el.style.transitionDelay=''},1200)}})},{threshold:.1});
+ document.querySelectorAll(sel).forEach(function(el,i){el.classList.add('rv');el.style.transitionDelay=(i%5)*70+'ms';io.observe(el)})
+}
 function chg(k,d){var q=(cart[k]||0)+d;if(q<=0)delete cart[k];else cart[k]=q;upd()}
 function del(k){delete cart[k];upd()}
 function upd(){
@@ -244,7 +288,7 @@ $('checkout').onclick=function(){toast('Pagamento online será ativado na próxi
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
 document.querySelectorAll('[data-im]').forEach(function(e){e.src=IM[e.getAttribute('data-im')]});
-render();upd();
+render();upd();reveal('.trust>div,#sale .card,#cats .cat,#list .card');
 </script>
 </body>
 </html>
