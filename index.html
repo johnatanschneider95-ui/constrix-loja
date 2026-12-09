@@ -119,7 +119,7 @@ footer .bt{border-top:1px solid rgba(255,255,255,.14);padding:14px 20px;text-ali
 .sum .btn{width:100%;justify-content:center}.sum p{margin:0;color:var(--muted);font-size:12px}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);background:var(--navy);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:30;max-width:90%}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.payinput{display:block;width:100%;padding:11px;margin:5px 0 13px;border:1px solid var(--line);border-radius:8px;font:inherit}.payhint{font-size:12px;color:var(--muted)}#pixResult textarea{width:100%;min-height:110px;margin:12px 0;padding:10px;font:12px monospace;overflow-wrap:anywhere}
+.payinput{display:block;width:100%;padding:11px;margin:5px 0 13px;border:1px solid var(--line);border-radius:8px;font:inherit}.payhint{font-size:12px;color:var(--muted)}.paygrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.paygrid .full{grid-column:1/-1}.paysection{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.paychoices{display:flex;gap:16px;flex-wrap:wrap;margin:8px 0 14px}.paychoices label{display:flex;align-items:center;gap:7px}.paystatus{padding:12px;background:var(--soft);border-radius:9px;margin-top:12px}.paystatus h3{margin:0 0 6px}.paystatus p{margin:0}
 /* animações */
 body{animation:pgIn .6s ease both}
 @keyframes pgIn{from{opacity:0}to{opacity:1}}
@@ -191,15 +191,22 @@ nav.n button.all svg{transition:transform .25s}nav.n button.all:hover svg{transf
  <div class="bt">© 2026 CONSTRIX · Materiais de Construção · Todos os direitos reservados</div>
 </footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><header><h2 id="mt"></h2><button class="x" onclick="doc()" aria-label="Fechar">×</button></header><div class="mb" id="mb"></div></div></div>
-<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><div class="mbox"><header><h2 id="checkoutTitle">Finalizar compra · Pix</h2><button class="x" id="closeCheckout" aria-label="Fechar">×</button></header><div class="mb">
-<form id="pixForm"><p>Informe seus dados para gerar o Pix. A retirada é gratuita.</p>
-<label for="buyerName">Nome completo</label><input class="payinput" id="buyerName" name="name" autocomplete="name" required minlength="3">
-<label for="buyerEmail">E-mail</label><input class="payinput" id="buyerEmail" name="email" type="email" autocomplete="email" required>
-<label for="buyerDocument">CPF ou CNPJ</label><input class="payinput" id="buyerDocument" name="document" inputmode="numeric" required>
-<label for="buyerPhone">Telefone com DDD</label><input class="payinput" id="buyerPhone" name="phone" type="tel" inputmode="tel" placeholder="(41) 99999-9999" required>
-<p><strong>Total: <span id="pixTotal"></span></strong></p><button class="btn" id="generatePix" type="submit">Gerar Pix</button>
-<p class="payhint">Não solicitamos dados de cartão nesta etapa.</p></form>
-<div id="pixResult" hidden></div></div></div></div>
+<div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle"><div class="mbox"><header><h2 id="checkoutTitle">Finalizar compra · Cartão</h2><button class="x" id="closeCheckout" aria-label="Fechar">×</button></header><div class="mb">
+<form id="cardForm"><p>Informe seus dados para pagar com cartão. A retirada é gratuita.</p>
+<div class="paygrid"><div class="full"><label for="buyerName">Nome completo</label><input class="payinput" id="buyerName" name="name" autocomplete="name" required minlength="3"></div>
+<div><label for="buyerEmail">E-mail</label><input class="payinput" id="buyerEmail" name="email" type="email" autocomplete="email" required></div>
+<div><label for="buyerDocument">CPF ou CNPJ</label><input class="payinput" id="buyerDocument" name="document" inputmode="numeric" required></div>
+<div class="full"><label for="buyerPhone">Telefone com DDD</label><input class="payinput" id="buyerPhone" name="phone" type="tel" inputmode="tel" placeholder="(41) 99999-9999" required></div></div>
+<div class="paysection"><strong>Forma de pagamento</strong><div class="paychoices"><label><input type="radio" name="paymentMethod" value="credit_card" checked> Crédito</label><label><input type="radio" name="paymentMethod" value="debit_card"> Débito</label></div>
+<div id="installmentWrap"><label for="installments">Parcelamento</label><select class="payinput" id="installments" name="installments"><option value="1">À vista (1x)</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option><option value="5">5x</option></select></div></div>
+<div class="paysection"><strong>Dados do cartão</strong><label for="cardHolder">Nome impresso no cartão</label><input class="payinput" id="cardHolder" autocomplete="cc-name" required maxlength="64">
+<label for="cardNumber">Número do cartão</label><input class="payinput" id="cardNumber" inputmode="numeric" autocomplete="cc-number" required maxlength="23">
+<div class="paygrid"><div><label for="cardMonth">Mês de validade</label><input class="payinput" id="cardMonth" inputmode="numeric" autocomplete="cc-exp-month" placeholder="MM" required maxlength="2"></div><div><label for="cardYear">Ano de validade</label><input class="payinput" id="cardYear" inputmode="numeric" autocomplete="cc-exp-year" placeholder="AAAA" required maxlength="4"></div><div class="full"><label for="cardCvv">Código de segurança</label><input class="payinput" id="cardCvv" inputmode="numeric" autocomplete="cc-csc" required maxlength="4"></div></div></div>
+<div class="paysection"><strong>Endereço de cobrança</strong><div class="paygrid"><div><label for="billingZip">CEP</label><input class="payinput" id="billingZip" autocomplete="postal-code" inputmode="numeric" required maxlength="9"></div><div><label for="billingNumber">Número</label><input class="payinput" id="billingNumber" required maxlength="20"></div><div class="full"><label for="billingStreet">Rua / Avenida</label><input class="payinput" id="billingStreet" autocomplete="street-address" required maxlength="120"></div><div class="full"><label for="billingNeighborhood">Bairro</label><input class="payinput" id="billingNeighborhood" required maxlength="80"></div><div><label for="billingCity">Cidade</label><input class="payinput" id="billingCity" required maxlength="80"></div><div><label for="billingState">Estado (UF)</label><input class="payinput" id="billingState" required maxlength="2" placeholder="PR"></div></div></div>
+<p><strong>Total: <span id="cardTotal"></span></strong></p><button class="btn" id="payCard" type="submit">Pagar com cartão</button>
+<p class="payhint">Os dados do cartão são enviados diretamente à Pagar.me para tokenização. A CONSTRIX absorve as taxas; o preço exibido não recebe acréscimo.</p></form>
+<div id="cardResult" class="paystatus" hidden></div></div></div></div>
+
 <div><div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Carrinho" aria-hidden="true">
  <header><h2>Seu carrinho</h2><button class="x" id="close" aria-label="Fechar carrinho">×</button></header>
@@ -295,47 +302,59 @@ function doc(k){var m=$('modal');if(!k){m.classList.remove('on');return}$('mt').
 $('modal').addEventListener('click',function(e){if(e.target===this)doc()});
 
 
+var paymentPublicKey = "";
+var checkoutConfigPromise = null;
+function loadPaymentConfig(){
+ if(!checkoutConfigPromise)checkoutConfigPromise=fetch("/api/payment-config").then(function(r){if(!r.ok)throw new Error("Não foi possível carregar a configuração de pagamento.");return r.json()}).then(function(d){if(!d.public_key)throw new Error("Chave pública da Pagar.me não configurada na Vercel.");paymentPublicKey=d.public_key;return d}).catch(function(e){checkoutConfigPromise=null;throw e});
+ return checkoutConfigPromise;
+}
+function syncPaymentMethod(){
+ var method=document.querySelector('input[name="paymentMethod"]:checked').value;
+ $('installmentWrap').hidden=method!=='credit_card';
+ $('installments').required=method==='credit_card';
+ if(method!=='credit_card')$('installments').value="1";
+}
+document.querySelectorAll('input[name="paymentMethod"]').forEach(function(el){el.addEventListener("change",syncPaymentMethod)});
 function openCheckout(){
  if(!Object.keys(cart).length)return;
- $('pixTotal').textContent=$('tot').textContent;
+ $('cardTotal').textContent=$('tot').textContent;
  $('checkoutModal').classList.add('on');
+ $('cardResult').hidden=true;
+ $('cardForm').hidden=false;
+ syncPaymentMethod();
+ loadPaymentConfig().catch(function(e){toast(e.message)});
  $('buyerName').focus();
 }
 function closeCheckout(){$('checkoutModal').classList.remove('on')}
 $('checkout').onclick=function(){show(false);openCheckout()};
 $('closeCheckout').onclick=closeCheckout;
 $('checkoutModal').addEventListener('click',function(e){if(e.target===this)closeCheckout()});
-$('pixForm').addEventListener('submit',async function(e){
+$('cardForm').addEventListener('submit',async function(e){
  e.preventDefault();
- var btn=$('generatePix');
+ var btn=$('payCard');
+ var method=document.querySelector('input[name="paymentMethod"]:checked').value;
  var payload={
-  name:$('buyerName').value.trim(),
-  email:$('buyerEmail').value.trim(),
-  document:$('buyerDocument').value,
-  phone:$('buyerPhone').value,
-  items:Object.keys(cart).map(function(k){
-   var a=k.split(':');
-   return {product_id:Number(a[0]),pallet:a[1]==='1',quantity:cart[k]};
-  })
+  name:$('buyerName').value.trim(),email:$('buyerEmail').value.trim(),document:$('buyerDocument').value,phone:$('buyerPhone').value,
+  payment_method:method,installments:method==="credit_card"?Number($('installments').value):1,
+  billing_address:{line_1:$('billingNumber').value.trim()+", "+$('billingStreet').value.trim()+", "+$('billingNeighborhood').value.trim(),zip_code:$('billingZip').value.replace(/\D/g,""),city:$('billingCity').value.trim(),state:$('billingState').value.trim().toUpperCase(),country:"BR"},
+  items:Object.keys(cart).map(function(k){var a=k.split(":");return {product_id:Number(a[0]),pallet:a[1]==="1",quantity:cart[k]}})
  };
- btn.disabled=true;btn.textContent='Gerando Pix...';
+ btn.disabled=true;btn.textContent="Processando cartão...";
  try{
-  var response=await fetch('/api/create-pix',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  await loadPaymentConfig();
+  var tokenResponse=await fetch("https://api.pagar.me/core/v5/tokens?appId="+encodeURIComponent(paymentPublicKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"card",card:{number:$("cardNumber").value.replace(/\D/g,""),holder_name:$("cardHolder").value.trim(),exp_month:Number($("cardMonth").value),exp_year:Number($("cardYear").value),cvv:$("cardCvv").value.replace(/\D/g,"")}})});
+  var tokenData=await tokenResponse.json().catch(function(){return {}});
+  if(!tokenResponse.ok||!(tokenData.id||tokenData.token&&tokenData.token.id))throw new Error(tokenData.message||tokenData.errors&&tokenData.errors[0]&&tokenData.errors[0].message||"Não foi possível validar o cartão. Confira os dados.");
+  payload.card_token=tokenData.id||tokenData.token.id;
+  var response=await fetch("/api/create-card",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   var data=await response.json().catch(function(){return {}});
-  if(!response.ok)throw new Error(data.error||'Não foi possível gerar o Pix.');
-  $('pixForm').hidden=true;
-  $('pixResult').hidden=false;
-  $('pixResult').innerHTML='<h3>Pix gerado com sucesso</h3><p>Pedido: '+String(data.order_id).replace(/[<>&"]/g,'')+'</p><p>Copie o código abaixo e pague no aplicativo do seu banco.</p><textarea id="pixCode" readonly></textarea><button class="btn" id="copyPix" type="button">Copiar código Pix</button><p class="payhint">O pedido será confirmado após a confirmação do pagamento.</p>';
-  $('pixCode').value=data.qr_code;
-  $('copyPix').onclick=async function(){
-   try{await navigator.clipboard.writeText(data.qr_code);toast('Código Pix copiado!')}
-   catch(_){$('pixCode').focus();$('pixCode').select();toast('Selecione e copie o código Pix.')}
-  };
+  if(!response.ok)throw new Error(data.error||"Não foi possível processar o pagamento.");
+  $('cardForm').hidden=true;$('cardResult').hidden=false;
+  $('cardResult').innerHTML="<h3>Pagamento enviado para confirmação</h3><p>Pedido: "+String(data.order_id).replace(/[<>&"]/g,"")+"</p><p>O status será atualizado após a confirmação segura da Pagar.me. Se o cartão for recusado, tente novamente ou use outro cartão.</p>";
   cart={};upd();
- }catch(err){toast(err.message||'Erro ao gerar Pix.')}
- finally{btn.disabled=false;btn.textContent='Gerar Pix'}
+ }catch(err){toast(err.message||"Erro ao processar cartão.")}
+ finally{btn.disabled=false;btn.textContent="Pagar com cartão"}
 });
-
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
 document.querySelectorAll('[data-im]').forEach(function(e){e.src=IM[e.getAttribute('data-im')]});
