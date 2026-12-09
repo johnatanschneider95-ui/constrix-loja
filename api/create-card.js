@@ -134,6 +134,10 @@ module.exports = async (req, res) => {
       await markFailed();
       return reply(res, 502, { error: "A Stone/Pagar.me não autorizou o pagamento. Confira os dados ou tente outro cartão." });
     }
+    if (providerOrder.status === "failed" || providerOrder.status === "canceled") {
+      await markFailed();
+      return reply(res, 402, { error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
+    }
 
     const updated = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId), {
       method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
