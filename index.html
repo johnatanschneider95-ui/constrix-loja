@@ -284,7 +284,7 @@ termos:["Termos de uso",'<p>Ao usar este site e realizar uma compra, você conco
 function doc(k){var m=$('modal');if(!k){m.classList.remove('on');return}$('mt').textContent=DOCS[k][0];$('mb').innerHTML=DOCS[k][1];m.classList.add('on')}
 $('modal').addEventListener('click',function(e){if(e.target===this)doc()});
 
-$('checkout').onclick=function(){toast('Pagamento online será ativado na próxima etapa.')};
+$('checkout').onclick=function(){show(false);$('checkoutModal').classList.add('on')};
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
 document.querySelectorAll('[data-im]').forEach(function(e){e.src=IM[e.getAttribute('data-im')]});
