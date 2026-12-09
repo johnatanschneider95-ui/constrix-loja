@@ -43,7 +43,7 @@ module.exports = async (req, res) => {
   if (phone.length < 10 || phone.length > 13) return reply(res, 400, { error: "Informe telefone com DDD." });
   if (!/^token_[A-Za-z0-9]+$/.test(cardToken)) return reply(res, 400, { error: "Token do cartão inválido ou expirado. Tente novamente." });
   if (!["credit_card", "debit_card"].includes(method)) return reply(res, 400, { error: "Forma de pagamento inválida." });
-  if (method === "credit_card" && (!Number.isInteger(installments) || installments < 1 || installments > 5)) {
+  if (method === "credit_card" && (!Number.isInteger(installments) || installments < 1 || installments > 12)) {
     return reply(res, 400, { error: "Quantidade de parcelas inválida." });
   }
   if (method === "debit_card" && installments !== 1) return reply(res, 400, { error: "Débito deve ser processado à vista." });
