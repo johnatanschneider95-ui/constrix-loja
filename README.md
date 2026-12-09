@@ -8,14 +8,15 @@ Este é um **protótipo visual para apresentação**. Ele não é o sistema fina
 
 - Página inicial responsiva (celular e computador), com modo claro e escuro automático
 - Busca e menu de categorias
-- Produtos avulsos e em **pallet fechado**
-- Carrinho com controle de estoque (não deixa passar do disponível)
+- Visual baseado no layout aprovado (barra azul-marinho, banner com foto de obra, ofertas e categorias)
+- Produtos avulsos ou em **pallet fechado**
+- Carrinho sem limite de quantidade (a loja não bloqueia por estoque), 
 - Informação de retirada: o local é confirmado após o pedido
 
 ## O que ainda é exemplo
 
-- Produtos, preços, estoque e quantidade por pallet são dados fictícios
-- As imagens são ilustrações provisórias
+- Produtos, preços e o desconto do pallet são dados fictícios
+- As imagens vêm do layout de referência e são provisórias; as avaliações (estrelas) também são de exemplo
 - O botão "Finalizar compra" ainda não paga: a integração com a Stone/Pagar.me é a próxima etapa
 - O carrinho vive só na página e zera ao recarregar
 
