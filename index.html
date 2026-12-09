@@ -83,8 +83,23 @@ section.s{margin:30px 0}
 .cta .m{border-left:3px solid var(--y);padding-left:26px}
 .cta .m p{margin:0 0 10px;color:#7fb2ff;font-weight:700;font-size:clamp(16px,2vw,22px);max-width:260px}
 .cta img.ob{position:absolute;right:0;top:0;height:100%;width:34%;object-fit:cover;object-position:left center;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
-footer{background:var(--navy2);color:#b9c4dd;padding:16px 0;font-size:13px}
-footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer{background:var(--navy2);color:#b9c4dd;font-size:14px}
+footer .cols{display:grid;grid-template-columns:1.2fr 1.3fr 1.2fr 1fr;gap:28px;padding-top:34px;padding-bottom:26px}
+footer h3{color:#fff;font-size:15px;font-weight:700;margin-bottom:12px}
+footer p{margin:0 0 8px}footer a{color:#b9c4dd;text-decoration:none}footer a:hover{color:var(--y);text-decoration:underline}
+footer .fl{color:#fff;font-size:26px;font-weight:800;letter-spacing:.02em;margin-bottom:8px}footer .fl em{color:var(--y);font-style:normal}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+footer .lk{border:0;background:none;color:#b9c4dd;padding:0;text-align:left;font-size:14px}footer .lk:hover{color:var(--y);text-decoration:underline}
+footer .bt{border-top:1px solid rgba(255,255,255,.14);padding:14px 20px;text-align:center;font-size:12.5px}
+.modal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.55)}
+.modal.on{display:flex}
+.mbox{background:#fff;border-radius:14px;max-width:720px;width:100%;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.mbox header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;background:var(--navy);color:#fff}
+.mbox header h2{font-size:20px}
+.mbox .mb{padding:18px 22px;overflow:auto;font-weight:500;color:#2a3550}
+.mb h3{font-size:16px;margin:16px 0 6px;color:var(--navy)}.mb p,.mb li{margin:0 0 8px}.mb ul{padding-left:20px;margin:0 0 8px}
+@media (max-width:900px){footer .cols{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){footer .cols{grid-template-columns:1fr}}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 .drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:#fff;z-index:21;transform:translateX(100%);transition:transform .25s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 .open .scrim{opacity:1;pointer-events:auto}.open .drawer{transform:none}
@@ -131,7 +146,16 @@ footer .w{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
  <section class="s" id="produtos"><div class="hd"><h2 id="pt">Produtos</h2><span id="pc" style="color:var(--muted);font-size:14px"></span></div><div class="grid" id="list"></div></section>
 </main>
 <div class="cta"><img class="ob" data-im="f_obra" alt=""><div class="w"><img class="hel" data-im="f_capacete" alt=""><div><h2>CONSTRIX</h2><b>Sua obra começa aqui!</b></div><div class="m"><p>Qualidade, variedade e os melhores preços.</p><a class="btn" href="#ofertas">Compre agora <i data-i="arrow"></i></a></div></div></div>
-<footer><div class="w"><span>© CONSTRIX · Materiais de Construção</span><span>Política de privacidade · Trocas e cancelamentos</span></div></footer>
+<footer>
+ <div class="w cols">
+  <div><div class="fl">CONS<em>TRIX</em></div><p>Materiais de construção com pagamento online e retirada em distribuidores parceiros.</p><p>CNPJ: 49.276.874/0001-65</p></div>
+  <div><h3>Contato</h3><p>Rua Albino Blum, 248<br>Curitiba – PR</p><p>Telefone: <a href="tel:+5541984540575">(41) 98454-0575</a></p><p>E-mail: <a href="mailto:j.e.b.construcoes@outlook.com">j.e.b.construcoes@outlook.com</a></p></div>
+  <div><h3>Horário de atendimento</h3><p>Segunda a sexta: 08:00 às 17:00</p><p>Sábado: 08:00 às 12:00</p></div>
+  <div><h3>Institucional</h3><ul><li><button class="lk" onclick="doc('priv')">Política de privacidade</button></li><li><button class="lk" onclick="doc('termos')">Termos de uso</button></li></ul></div>
+ </div>
+ <div class="bt">© 2026 CONSTRIX · Materiais de Construção · Todos os direitos reservados</div>
+</footer>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="mbox"><header><h2 id="mt"></h2><button class="x" onclick="doc()" aria-label="Fechar">×</button></header><div class="mb" id="mb"></div></div></div>
 <div><div class="scrim" id="scrim"></div>
 <aside class="drawer" id="drawer" aria-label="Carrinho" aria-hidden="true">
  <header><h2>Seu carrinho</h2><button class="x" id="close" aria-label="Fechar carrinho">×</button></header>
@@ -209,7 +233,13 @@ function upd(){
 }
 function show(o){document.body.classList.toggle('open',o);$('drawer').setAttribute('aria-hidden',!o);if(o)$('close').focus()}
 $('cartbtn').onclick=function(){show(true)};$('close').onclick=function(){show(false)};$('scrim').onclick=function(){show(false)};
-document.addEventListener('keydown',function(e){if(e.key==='Escape')show(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){show(false);doc()}});
+var DOCS={
+priv:["Política de privacidade",'<p>Esta política explica como a CONSTRIX trata seus dados pessoais, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018).</p><h3>Dados que coletamos</h3><ul><li>Nome, telefone e e-mail, para identificar o pedido e avisar sobre a retirada.</li><li>Dados exigidos pelo meio de pagamento para processar a compra. Os dados do cartão são tratados diretamente pelo processador de pagamentos e não ficam armazenados em nossos servidores.</li></ul><h3>Para que usamos</h3><ul><li>Processar e confirmar pagamentos e pedidos.</li><li>Separar o material e informar o local e o código de retirada.</li><li>Cumprir obrigações legais e fiscais.</li></ul><h3>Compartilhamento</h3><p>Compartilhamos dados apenas com o processador de pagamentos e com os distribuidores responsáveis pela separação e retirada do pedido, na medida necessária para isso.</p><h3>Por quanto tempo guardamos</h3><p>Pelo tempo necessário para cumprir as finalidades acima e as obrigações legais.</p><h3>Seus direitos</h3><p>Você pode solicitar confirmação de tratamento, acesso, correção, anonimização ou eliminação dos seus dados, entre outros direitos previstos em lei, pelo e-mail j.e.b.construcoes@outlook.com.</p>'],
+termos:["Termos de uso",'<p>Ao usar este site e realizar uma compra, você concorda com os termos abaixo.</p><h3>Compra sem cadastro</h3><p>Não é necessário criar conta. Você informa apenas os dados necessários para identificar e processar o pedido.</p><h3>Preços e produtos</h3><p>Os preços e as condições exibidos podem ser alterados sem aviso prévio. As imagens são ilustrativas.</p><h3>Pagamento</h3><p>O pagamento é feito online. O pedido só é confirmado e liberado para separação após a confirmação do pagamento.</p><h3>Retirada</h3><p>A retirada é presencial. O local de retirada é confirmado após o pedido, pois trabalhamos com distribuidores. Apresente o código do pedido e um documento com foto.</p><h3>Cancelamentos e estornos</h3><p>Pedidos podem ser cancelados antes da retirada. Estornos seguem o prazo do meio de pagamento utilizado. Para solicitar, fale com a nossa equipe pelos canais de contato do rodapé.</p><h3>Contato</h3><p>Dúvidas: j.e.b.construcoes@outlook.com ou (41) 98454-0575.</p>']};
+function doc(k){var m=$('modal');if(!k){m.classList.remove('on');return}$('mt').textContent=DOCS[k][0];$('mb').innerHTML=DOCS[k][1];m.classList.add('on')}
+$('modal').addEventListener('click',function(e){if(e.target===this)doc()});
+
 $('checkout').onclick=function(){toast('Pagamento online será ativado na próxima etapa.')};
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
