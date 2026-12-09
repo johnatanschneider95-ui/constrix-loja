@@ -63,17 +63,19 @@ module.exports = async (req, res) => {
       return reply(res, 502, { error: "Não foi possível validar o pedido na adquirente." });
     }
 
+    const providerPaymentMethod = providerOrder.charges?.[0]?.payment_method;
     if (
       providerOrder.id !== pagarmeOrderId ||
       String(providerOrder.code || "") !== orderId ||
-      providerOrder.status !== "paid"
+      providerOrder.status !== "paid" ||
+      !["credit_card", "debit_card"].includes(providerPaymentMethod)
     ) {
       return reply(res, 202, { received: true, verified: false });
     }
 
     const lookup = await fetch(
       base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId) +
-        "&select=id,total_cents,pagarme_order_id,payment_status",
+        "&select=id,total_cents,pagarme_order_id,payment_status,payment_method",
       { headers: dbHeaders }
     );
     const rows = await lookup.json().catch(() => []);
@@ -83,6 +85,9 @@ module.exports = async (req, res) => {
     const order = Array.isArray(rows) ? rows[0] : null;
     if (!order || order.pagarme_order_id !== pagarmeOrderId) {
       return reply(res, 404, { error: "Pedido da loja não encontrado." });
+    }
+    if (order.payment_method !== providerPaymentMethod) {
+      return reply(res, 409, { error: "A forma de pagamento validada não corresponde ao pedido." });
     }
     if (Number(providerOrder.amount) !== Number(order.total_cents)) {
       return reply(res, 409, { error: "O valor validado não corresponde ao pedido." });
