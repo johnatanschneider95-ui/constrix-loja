@@ -368,7 +368,16 @@ $('cardForm').addEventListener('submit',async function(e){
   await loadPaymentConfig();
   var tokenResponse=await fetch("https://api.pagar.me/core/v5/tokens?appId="+encodeURIComponent(paymentPublicKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"card",card:{number:$("cardNumber").value.replace(/\D/g,""),holder_name:$("cardHolder").value.trim(),exp_month:Number($("cardMonth").value),exp_year:Number($("cardYear").value),cvv:$("cardCvv").value.replace(/\D/g,"")}})});
   var tokenData=await tokenResponse.json().catch(function(){return {};});
-  if(!tokenResponse.ok||!(tokenData.id||tokenData.token&&tokenData.token.id))throw new Error(tokenData.message||tokenData.errors&&tokenData.errors[0]&&tokenData.errors[0].message||"Não foi possível validar o cartão. Confira os dados.");
+  if(!tokenResponse.ok||!(tokenData.id||tokenData.token&&tokenData.token.id)){
+   console.error("[CONSTRIX][card_tokenization_rejected]",{
+    http_status:tokenResponse.status,
+    error_code:String(tokenData.code||"").slice(0,80),
+    error_type:String(tokenData.type||"").slice(0,80),
+    message:String(tokenData.message||"").slice(0,250),
+    errors:Array.isArray(tokenData.errors)?tokenData.errors.slice(0,5).map(function(x){return {code:String(x.code||"").slice(0,80),message:String(x.message||"").slice(0,250)}}):[]
+   });
+   throw new Error(tokenData.message||tokenData.errors&&tokenData.errors[0]&&tokenData.errors[0].message||"Não foi possível validar o cartão. Confira os dados.");
+  }
   payload.card_token=tokenData.id||tokenData.token.id;
   $("cardNumber").value="";$("cardHolder").value="";$("cardMonth").value="";$("cardYear").value="";$("cardCvv").value="";
   var response=await fetch("/api/create-card",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
