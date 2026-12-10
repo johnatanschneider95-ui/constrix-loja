@@ -27,7 +27,7 @@ module.exports = async (req, res) => {
     const method = providerOrder.charges?.[0]?.payment_method;
     const validStatus = targetStatus === "paid" ? providerStatus === "paid" : ["failed", "canceled"].includes(providerStatus);
     if (providerOrder.id !== pagarmeOrderId || String(providerOrder.code || "") !== orderId || !validStatus ||
-        method !== "credit_card") return reply(res, 202, { received: true, verified: false });
+        !["credit_card", "debit_card"].includes(method)) return reply(res, 202, { received: true, verified: false });
     const lookup = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId) +
       "&select=id,total_cents,pagarme_order_id,payment_status,payment_method", { headers: dbHeaders });
     const rows = await lookup.json().catch(() => []);
