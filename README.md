@@ -1,45 +1,47 @@
 # CONSTRIX · Construção e materiais
 
-Protótipo da vitrine da loja virtual CONSTRIX (materiais de construção com retirada em distribuidores).
+Loja virtual de materiais de construção com retirada em distribuidores parceiros.
 
-Este é um **protótipo visual para apresentação**. Ele não é o sistema final.
+## O que já existe
 
-## O que já funciona
+- Página inicial responsiva, busca e categorias
+- Produtos avulsos ou em pallet fechado
+- Carrinho de compras e retirada gratuita
+- Checkout com cartão de crédito (1x a 12x) e cartão de débito via Stone/Pagar.me v5
+- Tokenização do cartão diretamente no navegador com a chave pública Pagar.me
+- Criação de pedidos e itens no Supabase
+- Webhook autenticado que consulta o pedido na API Pagar.me antes de marcar o pedido como pago
 
-- Página inicial responsiva (celular e computador), com modo claro e escuro automático
-- Busca e menu de categorias
-- Visual baseado no layout aprovado (barra azul-marinho, banner com foto de obra, ofertas e categorias)
-- Produtos avulsos ou em **pallet fechado**
-- Carrinho sem limite de quantidade (a loja não bloqueia por estoque), 
-- Informação de retirada: o local é confirmado após o pedido
+## Pagamentos
 
-## O que ainda é exemplo
+- Pix foi retirado do checkout.
+- São aceitos cartões de crédito e débito.
+- Crédito permite selecionar de 1x a 12x; débito é processado à vista (1x).
+- As taxas do cartão são absorvidas pela CONSTRIX; o checkout não acrescenta juros ao preço mostrado.
+- Os dados abertos do cartão não são enviados ao servidor da loja. O navegador os envia diretamente à API de tokenização Pagar.me e somente o token é enviado ao backend.
+- O pedido só deve ser separado após a confirmação segura pelo webhook.
 
-- Produtos, preços e o desconto do pallet são dados fictícios
-- As imagens vêm do layout de referência e são provisórias; as avaliações (estrelas) também são de exemplo
-- O botão "Finalizar compra" ainda não paga: a integração com a Stone/Pagar.me é a próxima etapa
-- O carrinho vive só na página e zera ao recarregar
+## Variáveis de ambiente na Vercel
 
-## Como publicar
+Configure as variáveis nos ambientes em que o projeto será executado:
 
-Este projeto é um único arquivo (`index.html`), sem instalação.
+- `STONE_PUBLIC_KEY`: chave pública da conta Pagar.me, usada exclusivamente para tokenização no navegador.
+- `STONE_SECRET_KEY`: chave secreta, usada somente nas funções serverless.
+- `SUPABASE_URL`
+- `SUPABASE_SECRET_KEY`
+- `PAGARME_WEBHOOK_TOKEN`
 
-### GitHub Pages
+A chave pública pode ser exposta ao navegador. Nunca exponha `STONE_SECRET_KEY`, `SUPABASE_SECRET_KEY` ou `PAGARME_WEBHOOK_TOKEN`.
 
-1. Crie um repositório no GitHub e envie `index.html` e `README.md`.
-2. Vá em **Settings → Pages**.
-3. Em **Branch**, escolha `main` e a pasta `/ (root)`, e salve.
-4. Em alguns minutos o site fica em `https://SEU-USUARIO.github.io/NOME-DO-REPOSITORIO/`.
+## Antes de liberar vendas reais
 
-### Vercel
+1. Confirmar que o domínio de produção está liberado na conta Pagar.me para tokenização.
+2. Conferir se as variáveis estão configuradas em Preview e Production na Vercel, conforme o ambiente de teste.
+3. Confirmar o webhook `order.paid` apontando para `/api/pagarme-webhook?token=...`.
+4. Testar uma compra de cartão de crédito em ambiente de teste.
+5. Confirmar no Supabase que pedidos só mudam para `paid` após validação do webhook.
+6. Validar as parcelas e as taxas comerciais habilitadas pela Stone antes de publicar a versão de produção.
 
-1. Em vercel.com, clique em **Add New → Project** e importe o repositório.
-2. Deixe o framework como **Other** e clique em **Deploy**.
+## Publicação
 
-## Próximos passos
-
-1. Migrar para Next.js + TypeScript + Tailwind
-2. Catálogo, pedidos e estoque no Supabase (PostgreSQL)
-3. Painel administrativo com login para funcionários
-4. Pagamento (Pix e cartão) e webhooks via Stone/Pagar.me
-5. Código de retirada, status do pedido e LGPD
+O site é servido por `index.html` e as rotas em `api/` são funções serverless da Vercel. O projeto usa Supabase para registrar pedidos e itens.
