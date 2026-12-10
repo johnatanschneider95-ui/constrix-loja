@@ -26,6 +26,8 @@ module.exports = async (req, res) => {
   }
 
   const input = req.body || {};
+  const attemptId = String(input.attempt_id || "");
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(attemptId)) return reply(res, 400, { error: "Identificador de tentativa inválido." });
   const name = String(input.name || "").trim().slice(0, 120);
   const email = String(input.email || "").trim().toLowerCase().slice(0, 160);
   const document = onlyDigits(input.document);
@@ -76,6 +78,7 @@ module.exports = async (req, res) => {
   const base = supabaseUrl.replace(/\/$/, "");
   const dbHeaders = { apikey: supabaseKey, Authorization: "Bearer " + supabaseKey, "Content-Type": "application/json" };
   let orderId = null;
+  let paymentSent = false;
   const markFailed = async () => {
     if (!orderId) return;
     await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId), {
@@ -87,11 +90,12 @@ module.exports = async (req, res) => {
     const inserted = await fetch(base + "/rest/v1/orders?select=id", {
       method: "POST", headers: { ...dbHeaders, Prefer: "return=representation" },
       body: JSON.stringify({
-        customer_name: name, customer_email: email, customer_phone: phone, customer_document: document,
+        id: attemptId, customer_name: name, customer_email: email, customer_phone: phone, customer_document: document,
         shipping_address: { method: "pickup" }, subtotal_cents: subtotal, shipping_cents: 0, total_cents: subtotal,
         payment_method: method, payment_status: "pending", installments: method === "credit_card" ? installments : 1
       })
     });
+    if (inserted.status === 409) return reply(res, 409, { error: "Esta tentativa já foi registrada. Consulte o pedido antes de tentar novamente.", order_id: attemptId, status: "pending" });
     const orderRows = await inserted.json().catch(() => []);
     if (!inserted.ok || !Array.isArray(orderRows) || !orderRows[0]?.id) throw new Error("Não foi possível registrar o pedido no banco de dados.");
     orderId = orderRows[0].id;
@@ -116,6 +120,7 @@ module.exports = async (req, res) => {
       ? { payment_method: "credit_card", credit_card: cardDetails }
       : { payment_method: "debit_card", debit_card: cardDetails };
 
+    paymentSent = true;
     const providerResponse = await fetch("https://api.pagar.me/core/v5/orders", {
       method: "POST",
       headers: { Authorization: "Basic " + Buffer.from(pagarmeKey + ":").toString("base64"), "Content-Type": "application/json", Accept: "application/json" },
@@ -130,6 +135,7 @@ module.exports = async (req, res) => {
     });
     const providerOrder = await providerResponse.json().catch(() => ({}));
     if (!providerResponse.ok || !providerOrder.id) {
+      if (providerResponse.status >= 500 || !providerOrder.id) return reply(res, 502, { order_id: orderId, status: "pending", error: "Pagamento não confirmado. Consulte o suporte antes de tentar novamente." });
       await markFailed();
       return reply(res, 502, { error: "A Stone/Pagar.me não autorizou o pagamento. Confira os dados ou tente outro cartão." });
     }
@@ -147,6 +153,7 @@ module.exports = async (req, res) => {
     }
     return reply(res, 200, { order_id: orderId, status: providerOrder.status || "pending", payment_method: method, installments: method === "credit_card" ? installments : 1 });
   } catch (error) {
+    if (paymentSent) return reply(res, 502, { order_id: orderId, status: "pending", error: "Pagamento não confirmado. Consulte o suporte antes de tentar novamente." });
     await markFailed();
     return reply(res, 500, { error: error.message || "Não foi possível criar o pedido." });
   }
