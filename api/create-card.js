@@ -42,8 +42,8 @@ module.exports = async (req, res) => {
   if (![11, 14].includes(document.length)) return reply(res, 400, { error: "Informe CPF ou CNPJ." });
   if (phone.length < 10 || phone.length > 13) return reply(res, 400, { error: "Informe telefone com DDD." });
   if (!/^token_[A-Za-z0-9]+$/.test(cardToken)) return reply(res, 400, { error: "Token do cartão inválido ou expirado. Tente novamente." });
-  if (method !== "credit_card") return reply(res, 400, { error: "Somente cartão de crédito está disponível." });
-  if (!Number.isInteger(installments) || installments < 1 || installments > 12) {
+  if (!["credit_card", "debit_card"].includes(method)) return reply(res, 400, { error: "Forma de pagamento inválida." });
+  if (method === "credit_card" && (!Number.isInteger(installments) || installments < 1 || installments > 12)) {
     return reply(res, 400, { error: "Quantidade de parcelas inválida." });
   }
 
@@ -89,7 +89,7 @@ module.exports = async (req, res) => {
       body: JSON.stringify({
         customer_name: name, customer_email: email, customer_phone: phone, customer_document: document,
         shipping_address: { method: "pickup" }, subtotal_cents: subtotal, shipping_cents: 0, total_cents: subtotal,
-        payment_method: "credit_card", payment_status: "pending", installments
+        payment_method: method, payment_status: "pending", installments: method === "credit_card" ? installments : 1
       })
     });
     const orderRows = await inserted.json().catch(() => []);
@@ -109,8 +109,12 @@ module.exports = async (req, res) => {
     const areaCode = nationalPhone.slice(0, 2);
     const number = nationalPhone.slice(2);
     const billingAddress = { line_1: line1, zip_code: zip, city, state, country: "BR" };
-    const cardDetails = { card_token: cardToken, installments, operation_type: "auth_and_capture", statement_descriptor: "CONSTRIX", billing_address: billingAddress };
-    const cardPayment = { payment_method: "credit_card", credit_card: cardDetails };
+    const cardDetails = method === "credit_card"
+      ? { card_token: cardToken, installments, operation_type: "auth_and_capture", statement_descriptor: "CONSTRIX", billing_address: billingAddress }
+      : { card_token: cardToken, installments: 1, capture: true, statement_descriptor: "CONSTRIX", billing_address: billingAddress };
+    const cardPayment = method === "credit_card"
+      ? { payment_method: "credit_card", credit_card: cardDetails }
+      : { payment_method: "debit_card", debit_card: cardDetails };
 
     const providerResponse = await fetch("https://api.pagar.me/core/v5/orders", {
       method: "POST",
@@ -141,7 +145,7 @@ module.exports = async (req, res) => {
     if (!updated.ok) {
       return reply(res, 502, { error: "O pagamento foi enviado, mas houve falha ao vincular o pedido. Contate o suporte antes de tentar novamente." });
     }
-    return reply(res, 200, { order_id: orderId, status: providerOrder.status || "pending", payment_method: "credit_card", installments });
+    return reply(res, 200, { order_id: orderId, status: providerOrder.status || "pending", payment_method: method, installments: method === "credit_card" ? installments : 1 });
   } catch (error) {
     await markFailed();
     return reply(res, 500, { error: error.message || "Não foi possível criar o pedido." });
