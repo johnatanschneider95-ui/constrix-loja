@@ -28,16 +28,20 @@ module.exports = async (req, res) => {
       return reply(res, 409, { error: "Os dados do pagamento não correspondem ao pedido da loja." });
     }
     const providerStatus = String(providerOrder.status || "").toLowerCase();
+    const matchingCharge = (providerOrder.charges || []).find(charge => charge.payment_method === order.payment_method);
+    const chargeStatus = String(matchingCharge?.status || "").toLowerCase();
     console.info("[CONSTRIX][payment_status_checked]", {
       order_id: orderId,
       provider_order_id: String(providerOrder.id || ""),
       provider_order_status: providerStatus,
-      charge_statuses: Array.isArray(providerOrder.charges) ? providerOrder.charges.slice(0, 3).map(charge => ({
-        payment_method: String(charge.payment_method || ""),
-        status: String(charge.status || "")
-      })) : []
+      charge_status: chargeStatus,
+      payment_method: order.payment_method
     });
-    const status = providerStatus === "paid" ? "paid" : ["failed", "canceled"].includes(providerStatus) ? "failed" : "pending";
+    const status = providerStatus === "paid" && chargeStatus === "paid"
+      ? "paid"
+      : ["failed", "canceled"].includes(providerStatus) || ["failed", "canceled"].includes(chargeStatus)
+        ? "failed"
+        : "pending";
     if (status !== order.payment_status) {
       const update = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId) +
         "&pagarme_order_id=eq." + encodeURIComponent(order.pagarme_order_id) + "&payment_status=eq." + encodeURIComponent(order.payment_status), {
