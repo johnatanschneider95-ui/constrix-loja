@@ -154,6 +154,19 @@ module.exports = async (req, res) => {
       await markFailed();
       return reply(res, 502, { error: "A Stone/Pagar.me não autorizou o pagamento. Confira os dados ou tente outro cartão." });
     }
+    if (!["paid", "failed", "canceled"].includes(String(providerOrder.status || "").toLowerCase())) {
+      console.info("[CONSTRIX][pagarme_order_pending]", {
+        order_id: orderId,
+        provider_order_id: String(providerOrder.id || ""),
+        provider_order_status: String(providerOrder.status || "missing"),
+        payment_method: method,
+        installments: method === "credit_card" ? installments : 1,
+        charge_statuses: Array.isArray(providerOrder.charges) ? providerOrder.charges.slice(0, 3).map(charge => ({
+          payment_method: String(charge.payment_method || ""),
+          status: String(charge.status || "")
+        })) : []
+      });
+    }
     if (providerOrder.status === "failed" || providerOrder.status === "canceled") {
       await markFailed();
       return reply(res, 402, { order_id: orderId, status: "failed", error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
