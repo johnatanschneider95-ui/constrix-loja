@@ -130,7 +130,7 @@ module.exports = async (req, res) => {
           ? chargeStatus === "chargedback"
           : targetStatus === "paid"
             ? providerStatus === "paid" && chargeStatus === "paid"
-            : ["failed", "canceled"].includes(providerStatus);
+            : ["failed", "canceled"].includes(providerStatus) || ["failed", "canceled"].includes(chargeStatus);
 
     if (
       providerOrder.id !== pagarmeOrderId ||
