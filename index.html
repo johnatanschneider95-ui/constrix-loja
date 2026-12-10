@@ -321,13 +321,40 @@ function closeCheckout(){$('checkoutModal').classList.remove('on')}
 $('checkout').onclick=function(){show(false);openCheckout()};
 $('closeCheckout').onclick=closeCheckout;
 $('checkoutModal').addEventListener('click',function(e){if(e.target===this)closeCheckout()});
+function renderCardResult(status,orderId,message){
+  var titles={paid:"Pagamento aprovado!",failed:"Pagamento recusado",pending:"Pagamento em processamento"};
+  var details={paid:"Sua compra foi confirmada. Obrigado por comprar na CONSTRIX.",failed:"A operadora não autorizou esta compra. Confira os dados ou tente outro cartão.",pending:"Estamos aguardando a confirmação da Stone/Pagar.me. Não faça outra compra enquanto este pedido estiver em análise."};
+  var safeId=String(orderId||"").replace(/[<>&"]/g,"");
+  $('cardResult').hidden=false;
+  $('cardResult').innerHTML="<h3>"+(titles[status]||"Status do pagamento")+"</h3><p>Pedido: "+safeId+"</p><p>"+(message||details[status]||details.pending)+"</p>";
+  if(status==="paid"){cart={};upd();return;}
+  if(status==="failed"){
+    var retry=document.createElement("button");retry.type="button";retry.className="btn";retry.textContent="Tentar outro cartão";
+    retry.onclick=function(){$('cardResult').hidden=true;$('cardForm').hidden=false;$('cardForm').reset();};
+    $('cardResult').appendChild(retry);
+  }else if(status==="pending"){
+    var check=document.createElement("button");check.type="button";check.className="btn";check.textContent="Consultar status novamente";
+    check.onclick=function(){check.disabled=true;check.textContent="Consultando...";watchCardPayment(orderId,1).finally(function(){check.disabled=false;check.textContent="Consultar status novamente";});};
+    $('cardResult').appendChild(check);
+  }
+}
+async function watchCardPayment(orderId,attempt){
+  try{
+    var r=await fetch("/api/payment-status?id="+encodeURIComponent(orderId),{cache:"no-store"});
+    var d=await r.json().catch(function(){return {};});
+    if(!r.ok)throw new Error(d.error||"Não foi possível consultar o pagamento.");
+    if(d.status==="paid"||d.status==="failed"){renderCardResult(d.status,orderId);return d.status;}
+    renderCardResult("pending",orderId);
+    if(attempt<20){await new Promise(function(resolve){setTimeout(resolve,2000);});return watchCardPayment(orderId,attempt+1);}
+    return "pending";
+  }catch(err){renderCardResult("pending",orderId,err.message||"Não foi possível consultar agora. Tente novamente em instantes.");return "pending";}
+}
 $('cardForm').addEventListener('submit',async function(e){
  e.preventDefault();
  var btn=$('payCard');
- var method="credit_card";
  var payload={
   name:$('buyerName').value.trim(),email:$('buyerEmail').value.trim(),document:$('buyerDocument').value,phone:$('buyerPhone').value,
-  payment_method:method,installments:method==="credit_card"?Number($('installments').value):1,
+  payment_method:"credit_card",installments:Number($('installments').value),
   billing_address:{line_1:$('billingNumber').value.trim()+", "+$('billingStreet').value.trim()+", "+$('billingNeighborhood').value.trim(),zip_code:$('billingZip').value.replace(/\D/g,""),city:$('billingCity').value.trim(),state:$('billingState').value.trim().toUpperCase(),country:"BR"},
   items:Object.keys(cart).map(function(k){var a=k.split(":");return {product_id:Number(a[0]),pallet:a[1]==="1",quantity:cart[k]}})
  };
@@ -335,18 +362,19 @@ $('cardForm').addEventListener('submit',async function(e){
  try{
   await loadPaymentConfig();
   var tokenResponse=await fetch("https://api.pagar.me/core/v5/tokens?appId="+encodeURIComponent(paymentPublicKey),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"card",card:{number:$("cardNumber").value.replace(/\D/g,""),holder_name:$("cardHolder").value.trim(),exp_month:Number($("cardMonth").value),exp_year:Number($("cardYear").value),cvv:$("cardCvv").value.replace(/\D/g,"")}})});
-  var tokenData=await tokenResponse.json().catch(function(){return {}});
+  var tokenData=await tokenResponse.json().catch(function(){return {};});
   if(!tokenResponse.ok||!(tokenData.id||tokenData.token&&tokenData.token.id))throw new Error(tokenData.message||tokenData.errors&&tokenData.errors[0]&&tokenData.errors[0].message||"Não foi possível validar o cartão. Confira os dados.");
   payload.card_token=tokenData.id||tokenData.token.id;
   $("cardNumber").value="";$("cardHolder").value="";$("cardMonth").value="";$("cardYear").value="";$("cardCvv").value="";
   var response=await fetch("/api/create-card",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  var data=await response.json().catch(function(){return {}});
-  if(!response.ok)throw new Error(data.error||"Não foi possível processar o pagamento.");
-  $('cardForm').hidden=true;$('cardResult').hidden=false;
-  $('cardResult').innerHTML="<h3>Pagamento enviado para confirmação</h3><p>Pedido: "+String(data.order_id).replace(/[<>&"]/g,"")+"</p><p>O status será atualizado após a confirmação segura da Pagar.me. Se o cartão for recusado, tente novamente ou use outro cartão.</p>";
-  cart={};upd();
- }catch(err){toast(err.message||"Erro ao processar cartão.")}
- finally{btn.disabled=false;btn.textContent="Pagar com cartão"}
+  var data=await response.json().catch(function(){return {};});
+  if(!response.ok&&data.status!=="failed")throw new Error(data.error||"Não foi possível processar o pagamento.");
+  if(!data.order_id)throw new Error(data.error||"A operadora não retornou o número do pedido.");
+  $('cardForm').hidden=true;
+  renderCardResult(data.status==="failed"?"failed":data.status==="paid"?"paid":"pending",data.order_id,data.error||"");
+  if(data.status!=="failed"&&data.status!=="paid")await watchCardPayment(data.order_id,1);
+ }catch(err){toast(err.message||"Erro ao processar cartão.");}
+ finally{btn.disabled=false;btn.textContent="Pagar com cartão";}
 });
 $('acc').onclick=function(){toast('Você compra sem precisar criar conta.')};
 document.querySelectorAll('[data-i]').forEach(function(e){e.outerHTML=ic(e.getAttribute('data-i'))});
