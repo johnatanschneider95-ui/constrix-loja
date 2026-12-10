@@ -146,10 +146,19 @@ module.exports = async (req, res) => {
 
     const updated = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId), {
       method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify({ pagarme_order_id: providerOrder.id })
+      body: JSON.stringify({ pagarme_order_id: providerOrder.id, updated_at: new Date().toISOString() })
     });
     if (!updated.ok) {
       return reply(res, 502, { error: "O pagamento foi enviado, mas houve falha ao vincular o pedido. Contate o suporte antes de tentar novamente." });
+    }
+    if (providerOrder.status === "paid") {
+      const verified = Number(providerOrder.amount) === subtotal && String(providerOrder.code) === orderId && providerOrder.charges?.some(charge => charge.status === "paid" && charge.payment_method === method && Number(charge.amount) === subtotal);
+      if (!verified) return reply(res, 502, { order_id: orderId, status: "pending", error: "Pagamento aguardando confirmação." });
+      const saved = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId) + "&payment_status=eq.pending", {
+        method: "PATCH", headers: { ...dbHeaders, Prefer: "return=representation" }, body: JSON.stringify({ payment_status: "paid", updated_at: new Date().toISOString() })
+      });
+      const rows = await saved.json().catch(() => []);
+      if (!saved.ok || !rows.some?.(row => row.payment_status === "paid")) return reply(res, 502, { order_id: orderId, status: "pending", error: "Pagamento aguardando sincronização." });
     }
     return reply(res, 200, { order_id: orderId, status: providerOrder.status || "pending", payment_method: method, installments: method === "credit_card" ? installments : 1 });
   } catch (error) {
