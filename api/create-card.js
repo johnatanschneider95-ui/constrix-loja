@@ -15,6 +15,16 @@ const CATALOG = {
 };
 const reply = (res, status, body) => res.status(status).json(body);
 const onlyDigits = value => String(value || "").replace(/\D/g, "");
+const safeProviderDiagnostics = body => ({
+  provider_error_code: String(body?.code || "").slice(0, 80),
+  provider_error_type: String(body?.type || "").slice(0, 80),
+  provider_message: String(body?.message || "").slice(0, 250),
+  provider_errors: Array.isArray(body?.errors) ? body.errors.slice(0, 5).map(item => ({
+    code: String(item?.code || "").slice(0, 80),
+    type: String(item?.type || "").slice(0, 80),
+    message: String(item?.message || "").slice(0, 250)
+  })) : []
+});
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") return reply(res, 405, { error: "Método não permitido." });
@@ -135,6 +145,11 @@ module.exports = async (req, res) => {
     });
     const providerOrder = await providerResponse.json().catch(() => ({}));
     if (!providerResponse.ok || !providerOrder.id) {
+      console.error("[CONSTRIX][pagarme_order_rejected]", {
+        order_id: orderId, payment_method: method,
+        installments: method === "credit_card" ? installments : 1,
+        http_status: providerResponse.status, ...safeProviderDiagnostics(providerOrder)
+      });
       if (providerResponse.status >= 500 || !providerOrder.id) return reply(res, 502, { order_id: orderId, status: "pending", error: "Pagamento não confirmado. Consulte o suporte antes de tentar novamente." });
       await markFailed();
       return reply(res, 502, { error: "A Stone/Pagar.me não autorizou o pagamento. Confira os dados ou tente outro cartão." });
