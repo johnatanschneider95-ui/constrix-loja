@@ -139,17 +139,19 @@ module.exports = async (req, res) => {
       await markFailed();
       return reply(res, 502, { error: "A Stone/Pagar.me não autorizou o pagamento. Confira os dados ou tente outro cartão." });
     }
-    if (providerOrder.status === "failed" || providerOrder.status === "canceled") {
-      await markFailed();
-      return reply(res, 402, { order_id: orderId, status: "failed", error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
-    }
-
+    // Salva o ID da adquirente antes de tratar recusas/cancelamentos,
+    // para que os webhooks de falha consigam localizar o pedido no Supabase.
     const updated = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId), {
       method: "PATCH", headers: { ...dbHeaders, Prefer: "return=minimal" },
       body: JSON.stringify({ pagarme_order_id: providerOrder.id, updated_at: new Date().toISOString() })
     });
     if (!updated.ok) {
-      return reply(res, 502, { error: "O pagamento foi enviado, mas houve falha ao vincular o pedido. Contate o suporte antes de tentar novamente." });
+      return reply(res, 502, { order_id: orderId, status: "pending", error: "O pagamento foi enviado, mas houve falha ao vincular o pedido. Contate o suporte antes de tentar novamente." });
+    }
+
+    if (providerOrder.status === "failed" || providerOrder.status === "canceled") {
+      await markFailed();
+      return reply(res, 402, { order_id: orderId, status: "failed", error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
     }
     if (providerOrder.status === "paid") {
       const verified = Number(providerOrder.amount) === subtotal && String(providerOrder.code) === orderId && providerOrder.charges?.some(charge => charge.status === "paid" && charge.payment_method === method && Number(charge.amount) === subtotal);
