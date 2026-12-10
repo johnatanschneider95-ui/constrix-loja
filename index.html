@@ -353,7 +353,11 @@ document.querySelectorAll('input[name="paymentMethod"]').forEach(function(el){el
 $('cardForm').addEventListener('submit',async function(e){
  e.preventDefault();
  var btn=$('payCard');
+ if(btn.disabled)return;
+ var attemptId=sessionStorage.getItem('constrix_payment_attempt');
+ if(!attemptId){attemptId=crypto.randomUUID();sessionStorage.setItem('constrix_payment_attempt',attemptId);}
  var payload={
+  attempt_id:attemptId,
   name:$('buyerName').value.trim(),email:$('buyerEmail').value.trim(),document:$('buyerDocument').value,phone:$('buyerPhone').value,
   payment_method:(document.querySelector('input[name="paymentMethod"]:checked')||{}).value||"credit_card",installments:Number($('installments').value),
   billing_address:{line_1:$('billingNumber').value.trim()+", "+$('billingStreet').value.trim()+", "+$('billingNeighborhood').value.trim(),zip_code:$('billingZip').value.replace(/\D/g,""),city:$('billingCity').value.trim(),state:$('billingState').value.trim().toUpperCase(),country:"BR"},
@@ -369,8 +373,9 @@ $('cardForm').addEventListener('submit',async function(e){
   $("cardNumber").value="";$("cardHolder").value="";$("cardMonth").value="";$("cardYear").value="";$("cardCvv").value="";
   var response=await fetch("/api/create-card",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
   var data=await response.json().catch(function(){return {};});
-  if(!response.ok&&data.status!=="failed")throw new Error(data.error||"Não foi possível processar o pagamento.");
+  if(!response.ok&&data.status!=="failed"&&!(data.status==="pending"&&data.order_id))throw new Error(data.error||"Não foi possível processar o pagamento.");
   if(!data.order_id)throw new Error(data.error||"A operadora não retornou o número do pedido.");
+  if(data.status==='paid'||data.status==='failed')sessionStorage.removeItem('constrix_payment_attempt');
   $('cardForm').hidden=true;
   renderCardResult(data.status==="failed"?"failed":data.status==="paid"?"paid":"pending",data.order_id,data.error||"");
   if(data.status!=="failed"&&data.status!=="paid")await watchCardPayment(data.order_id,1);
