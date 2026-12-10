@@ -131,7 +131,7 @@ module.exports = async (req, res) => {
     }
     if (providerOrder.status === "failed" || providerOrder.status === "canceled") {
       await markFailed();
-      return reply(res, 402, { error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
+      return reply(res, 402, { order_id: orderId, status: "failed", error: "O cartão não foi aprovado. Confira os dados ou tente outro cartão." });
     }
 
     const updated = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId), {
