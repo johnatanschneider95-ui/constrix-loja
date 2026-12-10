@@ -7,7 +7,7 @@ Loja virtual de materiais de construção com retirada em distribuidores parceir
 - Página inicial responsiva, busca e categorias
 - Produtos avulsos ou em pallet fechado
 - Carrinho de compras e retirada gratuita
-- Checkout somente com cartão de crédito via Stone/Pagar.me v5
+- Checkout com cartão de crédito (1x a 12x) e cartão de débito via Stone/Pagar.me v5
 - Tokenização do cartão diretamente no navegador com a chave pública Pagar.me
 - Criação de pedidos e itens no Supabase
 - Webhook autenticado que consulta o pedido na API Pagar.me antes de marcar o pedido como pago
@@ -15,8 +15,8 @@ Loja virtual de materiais de construção com retirada em distribuidores parceir
 ## Pagamentos
 
 - Pix foi retirado do checkout.
-- É aceito somente cartão de crédito.
-- Crédito permite selecionar de 1x a 12x neste checkout.
+- São aceitos cartões de crédito e débito.
+- Crédito permite selecionar de 1x a 12x; débito é processado à vista (1x).
 - As taxas do cartão são absorvidas pela CONSTRIX; o checkout não acrescenta juros ao preço mostrado.
 - Os dados abertos do cartão não são enviados ao servidor da loja. O navegador os envia diretamente à API de tokenização Pagar.me e somente o token é enviado ao backend.
 - O pedido só deve ser separado após a confirmação segura pelo webhook.
