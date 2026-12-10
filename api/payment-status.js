@@ -28,6 +28,15 @@ module.exports = async (req, res) => {
       return reply(res, 409, { error: "Os dados do pagamento não correspondem ao pedido da loja." });
     }
     const providerStatus = String(providerOrder.status || "").toLowerCase();
+    console.info("[CONSTRIX][payment_status_checked]", {
+      order_id: orderId,
+      provider_order_id: String(providerOrder.id || ""),
+      provider_order_status: providerStatus,
+      charge_statuses: Array.isArray(providerOrder.charges) ? providerOrder.charges.slice(0, 3).map(charge => ({
+        payment_method: String(charge.payment_method || ""),
+        status: String(charge.status || "")
+      })) : []
+    });
     const status = providerStatus === "paid" ? "paid" : ["failed", "canceled"].includes(providerStatus) ? "failed" : "pending";
     if (status !== order.payment_status) {
       const update = await fetch(base + "/rest/v1/orders?id=eq." + encodeURIComponent(orderId) +
